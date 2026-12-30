@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NYRA-I living lobby</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #06191c;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      body::after {
+        content: ""; position: fixed; inset: 0; pointer-events: none;
+        background: linear-gradient(180deg, #030e10ce, transparent 23%, transparent 68%, #030e109c),
+          radial-gradient(ellipse at 52% 45%, transparent 20%, #030e1030 53%, #020b08bc 100%);
+      }
+    </style>
+  </head>
+  <body>
+    <canvas aria-label="Animated NYRA-I environment"></canvas>
+    <script src="scene.js"></script>
+  </body>
+</html>
