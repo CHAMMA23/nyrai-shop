@@ -664,6 +664,29 @@ local function isKnownBase(base)
     return type(base) == 'string' and (skinBases.weapons[slots.base(base)] ~= nil or isVehicleBase(base) or base == smokes.base)
 end
 
+--- The weapon to actually give: the player's equipped (owned) skin for this weapon's slot, or the weapon itself.
+--- Used by match loadouts and the K-menu so equipped skins show in hand.
+exports('ResolveWeaponSkin', function(source, weaponName)
+    if type(weaponName) ~= 'string' then return weaponName end
+    -- AP pistols share the pistol locker slot but fire full-auto; keep them as they are.
+    if weaponName:find('APPISTOL', 1, true) then return weaponName end
+    local player = getPlayer(source)
+    local base = slots.base(weaponName)
+    if not player or not skinBases.weapons[base] then return weaponName end
+    local skinId = slots.selected(metadataOf(player), base)
+    if skinId == 'random' then
+        local owned = {}
+        for id, weapon in pairs(C.weapons) do
+            if slots.base(weapon.baseWeapon or '') == base and owns(source, player, id) then owned[#owned + 1] = id end
+        end
+        skinId = #owned > 0 and owned[math.random(#owned)] or 'default'
+    end
+    if skinId == 'default' or not canUseSkin(source, player, base, skinId) or not core:GetWeapon(skinId) then
+        return weaponName
+    end
+    return skinId
+end)
+
 lib.callback.register('shop:server:equipProfileSkin', function(source, categoryKey, baseWeapon, skinId)
     local player = getPlayer(source)
     if not player or not Guard.rateLimit(source, 'equipSkin', 10, 3000) then return false end
